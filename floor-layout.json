@@ -1,0 +1,7 @@
+{
+  "indoor": [[4.5, 3.2], [6.72, 3.1], [9.55, 7.25], [4.5, 7.5], [6.72, 7.4], [10.55, 4.57]],
+  "indoorFallback": {"x": 3, "z": 8, "columns": 4, "dx": 2.8, "dz": 2.7},
+  "outdoor": {"x": -15.25, "z": -12.35, "rows": 7, "dx": 3.55, "dz": 2.66, "loungeStart": 19},
+  "borrowingRadius": 4,
+  "extraChairsPerTable": 2
+}

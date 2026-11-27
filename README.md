@@ -2,6 +2,18 @@
 
 Run .\run.bat on Windows or bash run.sh on macOS/Linux, then open [the local simulator](http://127.0.0.1:8000). Python 3.11+ and a WebGL browser are required. The package includes the built interface. To rebuild it, run npm install and npm run build in ui/ with Node.js 20.19+ or 22.12+.
 
+## Host a shareable demo
+
+Put the contents of the extracted T-Marbouta folder in a Git repository. Keep the included ui/dist folder so the server can serve the built interface. Point a Python Web Service at the folder containing api.py and requirements.txt.
+
+| Host setting | Value |
+|---|---|
+| Build command | pip install -r requirements.txt |
+| Start command | uvicorn api:app --host 0.0.0.0 --port $PORT |
+| Environment variable | TM_WORKSPACE_MODE=browser |
+
+Share the public HTTPS link assigned by the host. In browser workspace mode, each visitor’s model inputs and scenarios are saved in that browser. Open the deployed site to enter its inputs. The local installation’s saved workspace does not appear on the hosted address. Export reports you need to keep, since reports are held by the running server.
+
 ## Enter, apply and save inputs
 
 1. Open **Input Analyzer**. Choose a variable, pick its units, then paste observations or import a column from your CSV.
@@ -13,7 +25,7 @@ The first launch opens with empty timing inputs. A run requires the timings used
 
 Click a chart or its expand button to open a larger view. In an expanded chart with two numeric axes, set the number of **X-axis labels** and **Y-axis labels** independently. Pinch with two fingers over the plot to zoom around the pointer. You can also drag over an area or enter exact bounds. **Reset zoom** restores the original range.
 
-Set **Model setup → Arrival & routing → Arrival group mix** to model 1–12 people per arrival. For example, weights of 70 for one person and 30 for two people produce a 70%/30% mix of solo arrivals and pairs. The cashier processes one order per party. Dine-in groups need one table with enough available seats for everyone.
+Set **Model setup → Arrival & routing → Arrival group mix** to model 1–12 people per arrival. For example, weights of 70 for one person and 30 for two people produce a 70%/30% mix of solo arrivals and pairs. The cashier processes one order per party. With **Model setup → Resources & seating → Borrow chairs from nearby tables** enabled, a group can add up to two available chairs to a table and sit together. The playback moves those same chairs to the group’s table and returns them after dining.
 
 ## Model scope
 

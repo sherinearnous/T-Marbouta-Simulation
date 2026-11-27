@@ -19,6 +19,7 @@ from workspace import Workspace
 ROOT=Path(__file__).parent
 app=FastAPI(title="T-Marbouta Simulation Lab",version="3.0")
 workspace=Workspace(Path(os.environ.get("TM_WORKSPACE_STATE",ROOT/".tm-workspace.json")))
+browser_workspace=os.environ.get("TM_WORKSPACE_MODE")=="browser"
 storage=OrderedDict()
 lock=Lock()
 log=logging.getLogger("uvicorn.error")
@@ -62,15 +63,22 @@ def defaults():
 def model_assumptions():
     from engine.config import MAX_GROUP_SIZE, ROUTES
     from engine.receipt_pricing import LBP_PER_USD, MEAN_LBP, PRICE_BASIS, RECEIPT_MENU
-    return {"routes":ROUTES,"max_group_size":MAX_GROUP_SIZE,"receipt_menu":RECEIPT_MENU,"lbp_per_usd":LBP_PER_USD,
+    from engine.seating import EXTRA, LAYOUT
+    return {"routes":ROUTES,"max_group_size":MAX_GROUP_SIZE,
+            "chair_borrowing":{"max_extra":EXTRA,"radius":LAYOUT["borrowingRadius"]},
+            "receipt_menu":RECEIPT_MENU,"lbp_per_usd":LBP_PER_USD,
             "prices_lbp":MEAN_LBP,"price_basis":PRICE_BASIS}
 
 @app.get("/api/workspace")
 def read_workspace():
+    if browser_workspace:
+        return {"browserOnly":True}
     return workspace.read()
 
 @app.post("/api/workspace")
 def write_workspace(payload:dict):
+    if browser_workspace:
+        raise HTTPException(403,"This deployment saves workspaces in each visitor’s browser.")
     return workspace.save(payload)
 
 @app.post("/api/model/distribution")
