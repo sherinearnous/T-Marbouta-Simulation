@@ -4,9 +4,9 @@ from math import isfinite
 from .receipt_pricing import RECEIPT_MENU
 
 STATIONS = ("cashier", "grill", "fryer", "assembly", "cold", "drink")
-PROCESSES = ("arrival", "cashier", "grill", "fryer", "assembly", "drink", "dining")
+PROCESSES = ("arrival", "cashier", "grill", "fryer", "assembly", "cold", "drink", "dining")
 PROCESS_LABELS = {"arrival":"Interarrivals", "cashier":"Payment at cashier", "grill":"Grill prep",
-                  "fryer":"Fry prep", "assembly":"Assembly / toasting prep", "drink":"Drink prep", "dining":"Dining"}
+                  "fryer":"Fry prep", "assembly":"Assembly / toasting prep", "cold":"Cold Station prep", "drink":"Drink prep", "dining":"Dining"}
 STATION_LABELS = {"cashier":"Cashier", "grill":"Grill", "fryer":"Fryer", "assembly":"Assembly / Toasting",
                   "cold":"Cold Station", "drink":"Drink Station", "seating":"Dining"}
 ROUTES = {"mixed":("grill","fryer","assembly","cold","drink"), "sandwich":("grill","assembly"),

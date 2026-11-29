@@ -19,7 +19,7 @@ Share the public HTTPS link assigned by the host. In browser workspace mode, eac
 1. Open **Input Analyzer**. Choose a variable, pick its units, then paste observations or import a column from your CSV.
 2. Select **Fit variable**. Under **Fit criterion**, choose square error, KS, chi-square, AIC, or BIC. **Best fit** uses the highest-ranked scored candidate for that criterion. You can also select a candidate directly or use an empirical, fixed, or manual value.
 3. Press **Apply to model**. The active expression appears immediately in **Model setup → Model inputs** and is used on the next run. Model setup also lets you save a value directly.
-4. Use **Save workspace** for an immediate save. The simulator also autosaves observations, applied distributions, model settings and saved scenarios. Reopen the same installation to resume. The app stores the workspace in a local file beside the launcher, with a browser copy for recovery. Run reports stay in the active server session and can be exported separately.
+4. Use **Save workspace** for an immediate save. The simulator also autosaves observations, applied distributions, model settings and saved scenarios. Reopen the same installation to resume. The app stores the workspace in a local file beside the launcher, with a browser copy for recovery. Run reports, replication detail and the latest animated replay reopen from the same browser. Export report data for a portable copy. PDF and spreadsheet exports use the current server session.
 
 The first launch opens with empty timing inputs. A run requires the timings used by the configured routes. An applied hourly arrival profile can also supply arrivals.
 
@@ -29,7 +29,7 @@ Set **Model setup → Arrival & routing → Arrival group mix** to model 1–12 
 
 ## Model scope
 
-The baseline has **one cashier**, **one grill worker**, **one fryer worker**, **one assembly/toasting worker**, **one cold-station employee** and **one drink-station employee**. One cashier transaction covers ordering and payment. Hot and cold work can proceed in parallel. Drink preparation follows the required food, and the completed order is handed over. The cold-station handoff has zero modeled duration. Tables are seating inventory, with 20 indoor and 100 seats in the outdoor area. A table becomes available when its customer exits.
+The baseline has **one cashier**, **one grill worker**, **one fryer worker**, **one assembly/toasting worker**, **one cold-station employee** and **one drink-station employee**. One cashier transaction covers ordering and payment. Hot and cold work can proceed in parallel. Drink preparation follows the required food, and the completed order is handed over. Cold Station prep uses its applied distribution and defaults to zero minutes when unset. Tables are seating inventory, with 20 indoor and 100 seats in the outdoor area. A table becomes available when its customer exits.
 
 In **Model setup → Resources & seating**, **Simultaneous orders per worker** defaults to 3 for grill, 6 for frying, 3 for assembly/toasting and 1 at the other stations. Each order runs for its sampled service time once a slot opens. Worker counts and shifts determine total available slots and payroll tracks workers. Failure removes one worker's slots from availability for new starts while work already in progress can finish.
 

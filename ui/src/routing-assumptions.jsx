@@ -43,7 +43,7 @@ export default function RoutingAssumptions({c,details,patch}){
       {' '}Arrivals {c.rush_enabled?'use the hourly rate profile':'use the applied interarrival distribution'} with a {c.arrival_multiplier}× multiplier.
       {' '}Queues use {c.discipline==='fifo'?'first in, first out':c.discipline==='smallest'?'smaller parties first':'takeaway first'}.
       {' '}Balking {c.balking_enabled?'at '+c.balk_threshold+' waiting':'off'}. Reneging {c.reneging_enabled?'after '+c.patience+' min':'off'}.</p>
-    <p>Hot tasks and cold preparation can overlap. Drink preparation starts after the required food tasks. Cold handoff has zero modeled duration. In the animation, 50% of hot orders are assigned to collection along the hot counter and 50% to the end pickup point. Cold dishes are handed over at the cold counter.</p>
+    <p>Hot tasks and cold preparation can overlap. Drink preparation starts after the required food tasks. The Cold Station uses its applied prep distribution, or zero minutes if none is set. In the animation, 50% of hot orders are assigned to collection along the hot counter and 50% to the end pickup point. Cold dishes are handed over at the cold counter.</p>
     <h3>Order weights and receipt prices</h3>
     <p>Weights are normalized to percentages. Receipt estimates use selected checks dated 11 November 2026 and {fmt(details.lbp_per_usd,0)} LBP per USD. Gross sales count fulfilled orders, including those completed after closing during a terminating run. Operating costs use USD.</p>
     <p>{c.revenue_mode==='flat'?'Active pricing uses a fixed USD amount per fulfilled order.':'Active pricing uses the receipt estimates below.'}</p>

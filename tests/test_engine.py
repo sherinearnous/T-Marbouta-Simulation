@@ -11,6 +11,18 @@ def settings(**updates):
     return config(c)
 
 class EngineTests(unittest.TestCase):
+    def test_cold_observations_drive_service_queue_and_report(self):
+        c=settings()
+        c["distributions"]["cold"]=dist("fixed",4)
+        r=simulate(c,trace=True)
+        begins=[e for e in r["events"] if e["station"]=="cold" and e["event"]=="start"]
+        ready=[e for e in r["events"] if e["event"]=="cold_ready"]
+        self.assertTrue(begins)
+        self.assertTrue(all(e["duration"]==4 for e in begins))
+        self.assertEqual([e["time"]-s["time"] for e,s in zip(ready,begins)],[4]*len(begins))
+        self.assertTrue(any(row["item"]=="Cold Station prep" and row["stat"]=="Value added time" and row["value"]==4
+                            for row in r["rows"]))
+
     def test_group_borrows_two_chairs_and_waiting_group_reuses_them_after_return(self):
         c=settings(end="10:03",takeaway_enabled=False,indoor_share=1,group_sizes={"4":1},
             tables={"indoor":{"2":2,"4":0},"outdoor":{"2":0,"4":0,"6":0}},

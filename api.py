@@ -98,7 +98,7 @@ def create_run(payload:dict):
           str(salt)[:100] if salt is not None else None)
     key=save(r)
     log.info("Run %s | %s | %s replications",key,r["name"],r["config"]["replications"])
-    return public(r,key)
+    return {"id":key,**r} if payload.get("include_details") is True else public(r,key)
 
 @app.get("/api/run/{key}/details")
 def details(key:str,replication:int=1):

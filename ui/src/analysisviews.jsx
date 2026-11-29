@@ -37,14 +37,22 @@ export function Reports({result,notify}){
   const [details,setDetails]=useState([]);
   const [key,setKey]=useState('wip');
   useEffect(()=>{
-    if(!result||view!=='replication')return;
+    if(!result||result.details||view!=='replication')return;
     let active=true;
     api('run/'+result.id+'/details?replication='+rep).then(rows=>{if(active)setDetails(rows);}).catch(e=>notify(e.message,true));
     return ()=>{active=false;};
   },[result?.id,rep,view]);
   if(!result)return <div className="workspace"><Panel title="Simulation reports"><p className="empty">Run a replay or a batch to generate a report.</p></Panel></div>;
   const list=view==='overview'?ov:det;
-  const entries=view==='overview'?result.overview:details.filter(row=>row.replication===rep);
+  const entries=view==='overview'?result.overview:(result.details||details).filter(row=>row.replication===rep);
+  function downloadSavedReport(){
+    const url=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:'application/json'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='t-marbouta-'+result.id+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   const s=result.series[key]||result.series.wip;
   const responseAxis=key==='wip'?'Parties in restaurant':key==='throughput'?'Orders picked up per hour':
     key.startsWith('queue:')?'Parties waiting':'Busy / available (ratio)';
@@ -52,7 +60,9 @@ export function Reports({result,notify}){
   const baseFactor=unit==='seconds'?60:unit==='hours'?1/60:1;
   return <div className="workspace">
     <div className="view-title"><div><h1>Simulation reports</h1><p>{result.name} · {result.config.replications} replications · {result.duration} minutes · {result.config.warmup} minute warm-up</p></div></div>
-    <Panel title="Export report"><ExportLinks id={result.id}/></Panel>
+    <Panel title="Export report" sub="The saved report remains available here. PDF, Excel and other server exports are available while the run is in the current server session.">
+      <div className="inline wrap"><ExportLinks id={result.id}/><Button onClick={downloadSavedReport}>Download report data</Button></div>
+    </Panel>
     <Panel title="Run Findings" sub={'Wait target '+result.config.service_target+' min · '+result.bottleneck.suggestion}>
       <div className="stat-grid findings">{result.findings.map(x=><div key={x.label}><span>{x.label}</span>
         <strong>{fmt(x.value,3)}</strong><small>{x.unit}</small></div>)}</div>

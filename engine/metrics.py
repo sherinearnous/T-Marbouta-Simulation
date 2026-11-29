@@ -111,8 +111,6 @@ def summarize(model, end: float) -> dict:
                 value("Resource",label,"Staff cost",wage)
                 value("Resource",label,"Busy staff cost",allocated)
                 value("Resource",label,"Idle staff cost",wage-allocated)
-        if name=="cold":
-            continue
         process=PROCESS_LABELS["dining" if name=="seating" else name]
         jobs=[j for j in model.processes[name] if start<=j[0]<=end]
         tally("Process",process,"Total time",[j[1]+j[2] for j in jobs])

@@ -274,7 +274,7 @@ class Restaurant:
             if not remaining:
                 ready()
         for task in food:
-            duration=0. if task=="cold" else self.draw(task,p.id,attempt)
+            duration=self.draw(task,p.id,attempt) if c["distributions"][task] is not None else 0.
             self.request(p,task,duration,lambda task=task: task_done(task))
         if not food:
             ready()

@@ -9,7 +9,7 @@ const params={fixed:['Value'],normal:['Mean','Std dev'],lognormal:['Log mean','L
   gamma:['Shape','Scale'],weibull:['Shape','Scale'],erlang:['Integer shape','Exponential mean'],beta:['First shape','Second shape'],
   triangular:['Min','Mode','Max'],uniform:['Min','Max'],poisson:['Mean'],geometric:['Probability'],negative_binomial:['Shape','Probability']};
 export const distLabel={arrival:'Interarrivals',cashier:'Payment at cashier',grill:'Grill prep',fryer:'Fry prep',
-  assembly:'Assembly / toasting prep',drink:'Drink prep',dining:'Dining'};
+  assembly:'Assembly / toasting prep',cold:'Cold Station prep',drink:'Drink prep',dining:'Dining'};
 export const staffLabel={cashier:'Cashier',grill:'Grill',fryer:'Fryer',assembly:'Assembly / Toasting',cold:'Cold Station',drink:'Drink Station'};
 export const emptyDistribution=()=>({family:'fixed',args:['']});
 
@@ -150,7 +150,7 @@ export default function Settings({c,assumptions,patch,applied,applyInput,notify,
         ...Object.entries(distLabel).map(([k,label])=>{
           const d=c.distributions[k],known=applied?.[k];
           const value=JSON.stringify(known?.distribution)===JSON.stringify(d)?known?.expression:JSON.stringify(d);
-          return [label,k==='arrival'&&c.rush_enabled?'Hourly arrival profile':d?<code>{value}</code>:'Awaiting input'];
+          return [label,k==='arrival'&&c.rush_enabled?'Hourly arrival profile':d?<code>{value}</code>:k==='cold'?'0 min until a distribution is applied':'Awaiting input'];
         }), ['Dispose customers','On exit'] ]}/>
       <Distribution key={process} value={draft||c.distributions[process]||emptyDistribution()} unit={c.display_unit} onChange={setDraft}/>
       <Button onClick={async ()=>{

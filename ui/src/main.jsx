@@ -7,6 +7,7 @@ import Settings,{RunFields} from './settings.jsx';
 import Analyzer from './analyzer.jsx';
 import {Reports,Scenarios,Validation} from './analysisviews.jsx';
 import {restoreWorkspace,useWorkspace} from './workspace.js';
+import {restoreReports,saveReport} from './report-storage.js';
 import './style.css';
 import './restaurant.css';
 
@@ -184,7 +185,8 @@ function App(){
     window.scrollTo({top:0,behavior:'instant'});
   }
   function accept(r){
-    setReportHistory(xs=>[r,...xs.filter(x=>x.id!==r.id)].slice(0,10));setResult(r);
+    setReportHistory(xs=>[r,...xs.filter(x=>x.id!==r.id)]);setResult(r);
+    saveReport(r).catch(()=>notify('The run completed, but this browser could not save the report. Export it before closing.',true));
   }
   function initializeReplay(r,t=0){
     const next=new Replay(r);next.seek(t);
@@ -198,12 +200,22 @@ function App(){
       setInputs(stored?.inputs||{});
       setAssumptions(details);
       const withOrderLimits=({solo_seating_share,...config})=>({...config,orders_per_worker:{...d.orders_per_worker,...config.orders_per_worker},
+        distributions:{...d.distributions,...config.distributions},
         group_sizes:config.group_sizes??d.group_sizes,
         chair_borrowing:config.chair_borrowing??d.chair_borrowing,
         revenue_mode:config.revenue_mode??(config.cost?.revenue>0?'flat':d.revenue_mode)});
       setScenarios((stored?.scenarios||[]).map(s=>({...s,config:withOrderLimits(s.config)})));
       setSettings(withOrderLimits(stored?.config||d));
     }).catch(e=>setBootError(e.message));
+    restoreReports().then(saved=>{
+      if(!active||!saved.length)return;
+      setReportHistory(current=>[...current,...saved.filter(run=>!current.some(existing=>existing.id===run.id))]);
+      setResult(current=>current||saved[0]);
+      if(!replay.current){
+        const animated=saved.find(run=>run.events?.length);
+        if(animated)initializeReplay(animated);
+      }
+    }).catch(()=>{if(active)notify('This browser could not reopen saved reports.',true);});
     return ()=>{active=false;};
   },[]);
   function patch(path,value){
@@ -229,14 +241,14 @@ function App(){
     return checked;
   }
   async function runScenario(config,name,stream_salt){
-    const r=await api('run',{config,name,stream_salt,animated:false});
+    const r=await api('run',{config,name,stream_salt,animated:false,include_details:true});
     accept(r);return r;
   }
   async function handleRun(animated,configuration=settings,name='Current setup'){
     if(busy)return;
     setNotice(null);setPlaying(false);setBusy(true);
     try{
-      const r=await api('run',{config:configuration,animated,name});
+      const r=await api('run',{config:configuration,animated,name,include_details:true});
       accept(r);
       if(animated){initializeReplay(r);open('Simulation');setPlaying(true);}else{open('Reports');notify('Batch complete · '+r.config.replications+' replications.');}
     }catch(e){notify(e.message,true);}finally{setBusy(false);}
@@ -258,7 +270,7 @@ function App(){
     {tab==='Scenarios'&&<Scenarios settings={settings} scenarios={scenarios} setScenarios={setScenarios} apply={c=>{setSettings(structuredClone(c));open('Model setup');}}
       runScenario={runScenario} replayScenario={s=>{setSettings(structuredClone(s.config));handleRun(true,s.config,s.name);}} notify={notify} busy={busy}/>}
     {tab==='Reports'&&<>{reportHistory.length>1&&<div className="history"><label>Report run <select value={result?.id||''} onChange={e=>setResult(reportHistory.find(r=>r.id===e.target.value))}>
-      {reportHistory.map(x=><option key={x.id} value={x.id}>{x.name} · {x.config.replications} rep · {x.run_date.slice(11,19)} UTC</option>)}</select></label></div>}
+      {reportHistory.map(x=><option key={x.id} value={x.id}>{x.name} · {x.config.replications} rep · {new Date(x.run_date).toLocaleString()}</option>)}</select></label></div>}
       <Reports result={result} notify={notify}/></>}
     {tab==='Validation'&&<Validation result={result} notify={notify} patch={patch} inputs={inputs} setInputs={setInputs}/>}
     <footer className="footer"><span>T-Marbouta Simulation Lab</span><span>INDE 504 · Discrete-event model</span></footer>
